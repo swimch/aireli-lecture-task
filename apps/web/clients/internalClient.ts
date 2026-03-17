@@ -3,9 +3,24 @@ import axios from 'axios';
 import { Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 
-const registerUser = async (input: PlatformUserCreateInput): Promise<Pick<PlatformUser, "id"> | undefined | null> => {
-  // ToDo: Implement the registerUser function
-  return null
+const registerUser = async (
+  input: PlatformUserCreateInput
+): Promise<Pick<PlatformUser, "id"> | undefined | null> => {
+  try {
+    const { data } = await axios.post("http://localhost:3001/register", {
+      email: input.email,
+      password: input.password,
+    });
+
+    return data as Pick<PlatformUser, "id">;
+  } catch (error: any) {
+    if (error?.response?.status === 409) {
+      return null;
+    }
+
+    console.error(error);
+    return undefined;
+  }
 };
 
 const loginUser = async (input: PlatformUserCreateInput) => {
